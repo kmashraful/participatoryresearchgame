@@ -1,0 +1,1314 @@
+/*
+ * styles.css
+ * Mobile-first styles for the conference edition.
+ * Tokens and their sources are documented in DESIGN.md, section 5.
+ * Order: tokens, base, layout, components, screens, wide screens, motion.
+ */
+
+/* ---------- Tokens ---------- */
+:root {
+  color-scheme: light;
+
+  /* Surfaces and text (contrast ratios in DESIGN.md 5.3) */
+  --bg: #f3ebdf;
+  --surface: #fdf8ef;
+  --sunken: #ebe2d4;
+  --ink: #26302b;
+  --ink-2: #56615b;
+  --accent-text: #9c4a3a;
+  --line: #8e8372;
+  --line-soft: #ddd2c2;
+
+  /* Actions, from the style guide's mint */
+  --mint: #b5e0ca;
+  --mint-strong: #93cfb1;
+  --mint-tint: #e4f3eb;
+  --mint-deep: #2f7d61;
+  --focus: #1f6b55;
+
+  /* Status, reserved for low-measure alerts */
+  --warn: #efdc94;
+  --critical: #eaa59e;
+
+  /* Charts: ColorBrewer Greens and PiYG (DESIGN.md 5.4) */
+  --chart-fill: #238b45;
+  --chart-track: #c7e9c0;
+  --delta-up: #4d9221;
+  --delta-down: #c51b7d;
+
+  /* Wide-screen backdrop: plain light burgundy, no gradient */
+  --backdrop: #a8707a;
+
+  /* Painting and glass */
+  --washi: #f1e4cb;                          /* the painting's paper, shown while it loads */
+  --glass-tint: rgba(253, 248, 239, 0.58);   /* cream glass over the painting */
+
+  /* Type */
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Space (4 px rhythm) */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+
+  /* Shape */
+  --r-sm: 12px;
+  --r-md: 20px;
+  --r-pill: 999px;
+
+  /* Elevation: soft clay, warm-tinted shadows */
+  --elev-1: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 1px 2px rgba(73, 52, 38, 0.08), 0 6px 16px rgba(73, 52, 38, 0.07);
+  --elev-2: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 4px rgba(73, 52, 38, 0.1), 0 12px 28px rgba(73, 52, 38, 0.12);
+  --pressed: inset 0 2px 6px rgba(38, 48, 43, 0.18);
+
+  /* Motion */
+  --t-press: 120ms;
+  --t-state: 240ms;
+  --t-fill: 600ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --bar-h: 84px; /* reserved space for the fixed action bar */
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 1.0625rem; /* 17px */
+  line-height: 1.53;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--mint-deep);
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 7px rgba(181, 224, 202, 0.7);
+  border-radius: var(--r-sm);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.icon {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Layout ---------- */
+.app {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.app:focus {
+  outline: none;
+}
+
+.screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: var(--s4) var(--s4) 0;
+  padding-left: max(var(--s4), env(safe-area-inset-left));
+  padding-right: max(var(--s4), env(safe-area-inset-right));
+}
+
+.screen-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+  padding-bottom: var(--s5);
+}
+
+.stack-sm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.stack-md {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+/* The action bar stays in the thumb zone and clears the home indicator. */
+.actionbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  gap: var(--s3);
+  margin: 0 calc(-1 * var(--s4));
+  padding: var(--s3) var(--s4);
+  padding-bottom: max(var(--s3), env(safe-area-inset-bottom));
+  background: rgba(243, 235, 223, 0.94);
+  border-top: 1px solid var(--line-soft);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* ---------- Type ---------- */
+.eyebrow {
+  font-size: 0.8125rem; /* 13px */
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 2.125rem; /* 34px */
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+
+/* Soft serifs to match the clay style; WONK 0 keeps italic letterforms readable ("All-in"). */
+.display,
+.scene-title,
+.outcome-text,
+.profile-name,
+.talk-question {
+  font-variation-settings: "SOFT" 50, "WONK" 0;
+}
+
+/* Landing title: the scene-title style (Fraunces italic 500) in the backdrop's burgundy.
+   3.4:1 on the cream background, which passes WCAG AA for large text (34 px). */
+.display--accent {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--backdrop);
+}
+
+/* ---------- Brush calligraphy (decoration) ----------
+   参加 ("sanka", participate), written vertically in a brush face and pushed off the
+   bottom-right corner so only part of it shows. It sits above the cream background
+   and below all content, so cards and text cover it. Purely decorative. */
+.brush {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.brush span {
+  position: absolute;
+  right: -4.2rem;
+  bottom: 3.5rem;
+  writing-mode: vertical-rl;
+  font-family: "Yuji Boku", "Yu Mincho", "Hiragino Mincho ProN", serif;
+  font-size: 15rem;
+  line-height: 1;
+  color: rgba(108, 68, 48, 0.09);
+  user-select: none;
+}
+
+.screen {
+  position: relative;
+  z-index: 1;
+}
+
+.display--sm {
+  font-size: 1.875rem; /* 30px */
+}
+
+.scene-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.625rem; /* 26px */
+  line-height: 1.2;
+  color: var(--accent-text);
+}
+
+.section-title {
+  font-size: 1.125rem;
+  line-height: 1.33;
+  font-weight: 600;
+}
+
+.lede {
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.muted {
+  color: var(--ink-2);
+  font-size: 0.9375rem; /* 15px */
+  line-height: 1.47;
+}
+
+.heading-anchor:focus {
+  outline: none;
+}
+
+/* ---------- Painting and glass ---------- */
+/* One painting, framed differently per screen (ART in app.js). The arch echoes the
+   painting's own frame: elliptical top corners, small rounded bottom corners. */
+.art {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 50% 50% var(--r-md) var(--r-md) / 34% 34% var(--r-md) var(--r-md);
+  background: var(--washi);
+  box-shadow: var(--elev-1);
+}
+
+.art-img {
+  position: absolute;
+  max-width: none;
+  height: auto;
+  display: block;
+  transform-origin: 50% 50%;
+  animation: art-settle 1400ms var(--ease) both;
+}
+
+/* A slow settle on arrival, like a camera finishing its pan across the valley. */
+@keyframes art-settle {
+  from {
+    transform: scale(1.05);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.art--welcome {
+  border-radius: 50% 50% var(--r-md) var(--r-md) / 40% 40% var(--r-md) var(--r-md);
+}
+
+/*
+ * Liquid glass: a translucent cream panel that blurs and brightens the painting
+ * behind it, with a specular rim on top and a soft inner glow at the bottom.
+ * The tint stays in the UI's cream so text keeps ink-on-paper contrast.
+ */
+.glass {
+  position: absolute;
+  left: var(--s3);
+  right: var(--s3);
+  bottom: var(--s3);
+  z-index: 1;
+  padding: var(--s3) var(--s4);
+  border-radius: 22px;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 38%),
+    var(--glass-tint);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5) brightness(1.06);
+  backdrop-filter: blur(18px) saturate(1.5) brightness(1.06);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -10px 24px rgba(255, 255, 255, 0.22),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 10px 28px rgba(38, 48, 43, 0.2),
+    0 2px 6px rgba(38, 48, 43, 0.12);
+}
+
+/* The specular highlight that makes the panel read as curved glass. */
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(120% 60% at 18% 0%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 55%);
+  mix-blend-mode: soft-light;
+}
+
+/* Browsers without backdrop blur get a solid panel so text never sits on raw paint. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: rgba(253, 248, 239, 0.94);
+  }
+}
+
+/* ---------- Meters (inside the glass) ---------- */
+.meters {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s3) var(--s5);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.meter {
+  min-width: 0;
+}
+
+.meter-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s2);
+}
+
+.meter-label {
+  color: var(--ink);
+  font-size: 0.875rem;
+  line-height: 1.2;
+  font-weight: 500;
+}
+
+.meter-value {
+  font-size: 1.25rem;
+  line-height: 1.1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.meter-bar {
+  display: block;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: var(--r-pill);
+  background: var(--chart-track);
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(38, 48, 43, 0.15);
+}
+
+.meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: var(--chart-fill);
+  transform-origin: left center;
+  transition: transform var(--t-fill) var(--ease);
+}
+
+.delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.delta .icon {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.5;
+}
+
+.delta--up .icon {
+  color: var(--delta-up);
+}
+
+.delta--down .icon {
+  color: var(--delta-down);
+}
+
+.delta--none {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+/* Bonus round: the weakest measure is flagged by a label and a ring, not color alone. */
+.meter.is-weakest {
+  margin: -6px -8px;
+  padding: 6px 8px;
+  border-radius: var(--r-sm);
+  box-shadow: inset 0 0 0 2px var(--mint-deep);
+  background: rgba(228, 243, 235, 0.65);
+}
+
+.weak-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--mint-deep);
+}
+
+.weak-tag .icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---------- Overall score (ending) ---------- */
+.glass--score {
+  left: var(--s4);
+  right: var(--s4);
+  bottom: var(--s4);
+  padding: var(--s4);
+  text-align: center;
+}
+
+.score {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  font-weight: inherit;
+}
+
+.score-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.score-num {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 50, "WONK" 0;
+  font-weight: 600;
+  font-size: 6rem; /* 96px */
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  margin-top: var(--s1);
+}
+
+.score-of {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+
+/* ---------- Bonus result ---------- */
+.points-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  align-self: flex-start;
+  padding: var(--s2) var(--s4);
+  border-radius: var(--r-pill);
+  font-weight: 600;
+  background: var(--sunken);
+}
+
+.points-badge--10 {
+  background: var(--mint);
+}
+
+.points-badge--5 {
+  background: var(--mint-tint);
+  box-shadow: inset 0 0 0 1.5px var(--mint-deep);
+}
+
+/* ---------- Reveal (where the goals come from) ---------- */
+.reveal ol {
+  padding-left: 1.25em;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.reveal-label {
+  color: var(--accent-text);
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: 52px;
+  padding: var(--s3) var(--s5);
+  border: 0;
+  border-radius: var(--r-pill);
+  font-weight: 600;
+  font-size: 1.0625rem;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--t-state) var(--ease), box-shadow var(--t-press) var(--ease);
+}
+
+.btn-primary {
+  background: var(--mint);
+  color: var(--ink);
+  box-shadow: var(--elev-1);
+}
+
+.btn-primary:active:not(:disabled) {
+  background: var(--mint-strong);
+  box-shadow: var(--pressed);
+}
+
+@media (hover: hover) {
+  .btn-primary:hover:not(:disabled) {
+    background: var(--mint-strong);
+  }
+
+  .btn-secondary:hover {
+    background: var(--surface);
+    border-color: var(--ink-2);
+  }
+}
+
+.btn-secondary {
+  flex: 0 1 auto;
+  background: transparent;
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+}
+
+.btn-secondary:active {
+  box-shadow: var(--pressed);
+}
+
+.btn:disabled {
+  background: var(--sunken);
+  color: #7d766b;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.btn-text {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 48px;
+  padding: 0 var(--s2);
+  margin-left: calc(-1 * var(--s2));
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-weight: 500;
+  cursor: pointer;
+  align-self: flex-start;
+}
+
+/* ---------- Pills (static info) ---------- */
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  padding: 0;
+  list-style: none;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px var(--s3);
+  border-radius: var(--r-pill);
+  background: var(--sunken);
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/* ---------- Cards ---------- */
+.card {
+  background: var(--surface);
+  border-radius: var(--r-md);
+  box-shadow: var(--elev-1);
+  padding: var(--s4);
+}
+
+.banner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  background: var(--mint-tint);
+  border-radius: var(--r-md);
+  padding: var(--s4);
+}
+
+.banner .btn-text {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Radio cards (disciplines and choices) ---------- */
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+  min-height: 64px;
+  padding: var(--s4);
+  background: var(--surface);
+  border: 1.5px solid var(--line-soft);
+  border-radius: var(--r-md);
+  box-shadow: var(--elev-1);
+  cursor: pointer;
+  transition: border-color var(--t-state) var(--ease), background-color var(--t-state) var(--ease), box-shadow var(--t-press) var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.option input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.option:active {
+  box-shadow: var(--pressed);
+}
+
+.option:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* .is-selected is set by app.js so older browsers without :has() still show the choice. */
+.option.is-selected,
+.option:has(input:checked) {
+  background: var(--mint-tint);
+  border-color: var(--mint-deep);
+  box-shadow: var(--elev-2);
+}
+
+/* The radio indicator: an empty ring that fills with a check when selected. */
+.option-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-top: 1px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  color: transparent;
+  transition: background-color var(--t-state) var(--ease), border-color var(--t-state) var(--ease);
+}
+
+.option-mark .icon {
+  width: 16px;
+  height: 16px;
+  stroke-width: 3;
+}
+
+.option.is-selected .option-mark,
+.option:has(input:checked) .option-mark {
+  background: var(--mint-deep);
+  border-color: var(--mint-deep);
+  color: #fff;
+}
+
+.option-letter {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
+  margin-bottom: 2px;
+}
+
+.option-text {
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.option-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--sunken);
+  color: var(--ink);
+}
+
+.option-icon .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.option-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.option-title {
+  display: block;
+  font-weight: 600;
+}
+
+.option-sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.options-legend {
+  padding: 0;
+  margin-bottom: var(--s3);
+}
+
+.option--role {
+  align-items: center;
+}
+
+/* Measure definitions on the discipline screen */
+.defs {
+  margin: 0;
+  display: grid;
+  gap: var(--s3);
+}
+
+.defs dt {
+  font-weight: 600;
+}
+
+.defs dd {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.option--role .option-mark {
+  margin-top: 0;
+}
+
+/* ---------- Progress ---------- */
+.progress {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.progress-track {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  align-items: center;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* Done, current, and upcoming differ in height and fill, not only in color. */
+.progress-step {
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--line-soft);
+}
+
+.progress-step.is-done {
+  background: var(--mint-deep);
+}
+
+.progress-step.is-current {
+  height: 10px;
+  background: var(--mint-deep);
+  box-shadow: 0 0 0 3px var(--mint);
+}
+
+.progress-label {
+  flex: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Lens card ---------- */
+.lens {
+  display: flex;
+  gap: var(--s3);
+  align-items: flex-start;
+}
+
+.lens .option-icon {
+  width: 40px;
+  height: 40px;
+  background: var(--mint-tint);
+}
+
+.lens-label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin-bottom: 2px;
+}
+
+/* ---------- Alerts ---------- */
+.alert {
+  display: flex;
+  gap: var(--s3);
+  align-items: flex-start;
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-md);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.alert .icon {
+  margin-top: 1px;
+}
+
+.alert--warn {
+  background: var(--warn);
+}
+
+.alert--critical {
+  background: var(--critical);
+}
+
+/* ---------- Method chips ---------- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px var(--s3);
+  border-radius: var(--r-pill);
+  border: 1.5px solid var(--line-soft);
+  background: var(--surface);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+.chip.is-match {
+  background: var(--mint);
+  border-color: var(--mint-deep);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.chip .icon {
+  width: 15px;
+  height: 15px;
+  stroke-width: 3;
+}
+
+/* ---------- Disclosures ---------- */
+details {
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--elev-1);
+}
+
+summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  min-height: 52px;
+  padding: var(--s3) var(--s4);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+  border-radius: var(--r-md);
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary .icon {
+  color: var(--ink-2);
+  transition: transform var(--t-state) var(--ease);
+}
+
+details[open] summary .icon {
+  transform: rotate(90deg);
+}
+
+.details-body {
+  padding: 0 var(--s4) var(--s4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.details-body ol,
+.details-body ul {
+  padding-left: 1.25em;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+/* ---------- Outcome ---------- */
+.recap {
+  display: flex;
+  gap: var(--s2);
+  align-items: flex-start;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.recap .icon {
+  margin-top: 2px;
+  color: var(--mint-deep);
+}
+
+.outcome-text {
+  font-family: var(--font-display);
+  font-size: 1.3125rem; /* 21px */
+  line-height: 1.45;
+  font-weight: 500;
+}
+
+/* ---------- Profile ---------- */
+.profile-name {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 2.5rem; /* 40px */
+  line-height: 1.08;
+  color: var(--accent-text);
+}
+
+.profile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.talk {
+  background: var(--ink);
+  color: var(--surface);
+  border-radius: var(--r-md);
+  padding: var(--s5) var(--s4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  box-shadow: var(--elev-2);
+}
+
+.talk-label {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mint);
+}
+
+.talk-question {
+  font-family: var(--font-display);
+  font-size: 1.3125rem;
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+.sparks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s3);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.spark {
+  padding: var(--s3);
+}
+
+.spark-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.spark-label {
+  font-size: 0.875rem;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.spark-value {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.spark svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: var(--s2);
+  overflow: visible;
+}
+
+.spark-foot {
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.path {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.path li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: var(--s3);
+  padding: var(--s3) 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.path li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.path-num {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--sunken);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.path-goal {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  letter-spacing: 0.04em;
+}
+
+.path-choice {
+  display: block;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.path-tag {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--bar-h) + 12px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 10;
+  padding: var(--s2) var(--s4);
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  box-shadow: var(--elev-2);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t-state) var(--ease);
+}
+
+.toast.is-visible {
+  opacity: 1;
+}
+
+.citation {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* ---------- Small phones ---------- */
+@media (max-width: 359px) {
+  .display {
+    font-size: 1.875rem;
+  }
+
+  .profile-name {
+    font-size: 2.125rem;
+  }
+
+  .meters {
+    gap: var(--s2) var(--s4);
+  }
+
+  .score-num {
+    font-size: 4.75rem;
+  }
+
+  /* Two buttons share 288 px here; drop the icons so labels stay on one line. */
+  .actionbar .btn {
+    padding-inline: var(--s4);
+  }
+
+  .actionbar .btn .icon {
+    display: none;
+  }
+}
+
+/* ---------- Wide screens and projectors ---------- */
+@media (min-width: 600px) {
+  body {
+    background: var(--backdrop);
+  }
+
+  /* Keep the calligraphy inside the centered card on wide screens. */
+  .brush {
+    inset: var(--s6) auto var(--s6) 50%;
+    width: 520px;
+    transform: translateX(-50%);
+    border-radius: 32px;
+  }
+
+  .app {
+    max-width: 520px;
+    margin: var(--s6) auto;
+    min-height: calc(100dvh - 2 * var(--s6));
+    border-radius: 32px;
+    box-shadow: 0 24px 64px rgba(120, 60, 60, 0.18);
+    overflow: clip;
+  }
+
+  .screen {
+    padding: var(--s5) var(--s5) 0;
+  }
+
+  .actionbar {
+    margin: 0 calc(-1 * var(--s5));
+    padding: var(--s3) var(--s5) var(--s4);
+  }
+}
+
+/* ---------- Motion preferences ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .art-img {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Forced colors (Windows high contrast) ---------- */
+@media (forced-colors: active) {
+  .option.is-selected,
+  .option:has(input:checked) {
+    outline: 3px solid Highlight;
+  }
+
+  .meter-fill,
+  .progress-step.is-done,
+  .progress-step.is-current {
+    background: Highlight;
+  }
+}
