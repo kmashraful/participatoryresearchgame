@@ -1,6 +1,6 @@
 # Participatory Research Game
 
-A five-minute, mobile-first role-play about community-engaged research.
+ 
 Play it at https://kmashraful.github.io/participatoryresearchgame/.
 
 You lead a participatory research project with a rural community whose water quality is declining because of upstream industry.
@@ -24,26 +24,6 @@ Framework: Duea, S. R., Zimmerman, E. B., Vaughn, L. M., Dias, S., & Harris, J. 
 | Profiles | Co-creator, All-in partner, Pragmatist, or Outside expert, calculated from your final measures. |
 | Score | The average of the four measures. The highest possible score is 88. |
 
-## Running it
-
-Open `index.html` in any modern browser.
-There is no build step, no dependency, and no server requirement.
-Nothing is collected or sent anywhere.
-Progress is saved only in your own browser, so a locked phone or a reload does not lose your place.
-
-## Project structure
-
-| Path | Contents |
-| --- | --- |
-| `index.html` | Page shell |
-| `css/styles.css` | Design tokens and component styles |
-| `js/content.js` | All scenario text, choices, effects, bonus questions, profiles, and discussion questions |
-| `js/app.js` | Painting framings, game state, screens, and navigation |
-| `assets/valley.webp` | The ink-and-wash painting shown on every screen |
-| `DESIGN.md` | The design specification and the reasoning behind each decision |
-
-To change the story, edit `js/content.js`.
-Its header comment explains the rules for adding choices, roles, or methods.
 
 ## License
 
